@@ -22,9 +22,12 @@ test("question bank has unique IDs, supported year values and source links", () 
   assert.equal(new Set(deck).size, 10);
   assert.equal(events.length, 53);
   assert.equal(yearLabel(-221), "紀元前221年");
-  assert.equal(isCorrect(-221, "221"), true);
-  assert.equal(isCorrect(-221, "-221"), false);
-  assert.equal(isCorrect(622, "0622"), false);
+  assert.equal(isCorrect(-221, "221", "bce"), true);
+  assert.equal(isCorrect(-221, "221", "ce"), false);
+  assert.equal(isCorrect(-221, "-221", "bce"), false);
+  assert.equal(isCorrect(622, "622", "ce"), true);
+  assert.equal(isCorrect(622, "622", "bce"), false);
+  assert.equal(isCorrect(622, "0622", "ce"), false);
 });
 
 async function setup(t, options) {
@@ -75,6 +78,11 @@ async function enter(connect, name, code) {
   return { ...client, ...entered };
 }
 
+function answerFor(question) {
+  const { year } = byId.get(question.event.id);
+  return { type: "answer", digits: String(Math.abs(year)), era: year < 0 ? "bce" : "ce", round: question.round };
+}
+
 test("host serves the same public files and LAN metadata over HTTP", async (t) => {
   const { address } = await setup(t);
   const responses = await Promise.all(["/", "/styles.css", "/app.js", "/game.js", "/events.json", "/favicon.png", "/lan-info", "/server.js"].map((path) => fetch(address + path)));
@@ -99,22 +107,24 @@ test("room keeps questions in sync, grades once server-side, times out and start
   const [one, peerOne] = await Promise.all([host.next("question"), guest.next("question")]);
   assert.deepEqual(one, peerOne);
   assert.equal(one.durationMs, 5000);
-  assert(!("year" in one.event) && !("source" in one.event));
-  const correctDigits = String(Math.abs(byId.get(one.event.id).year));
-  const wrongDigits = correctDigits === "1" ? "2" : "1";
-  host.send({ type: "answer", digits: correctDigits, round: 2 });
-  host.send({ type: "answer", digits: correctDigits, round: 1 });
-  host.send({ type: "answer", digits: wrongDigits, round: 1 });
-  outside.send({ type: "answer", digits: correctDigits, round: 1 });
-  guest.send({ type: "answer", digits: wrongDigits, round: 1 });
+  assert(!("year" in one.event) && !("era" in one.event) && !("source" in one.event));
+  const correctAnswer = answerFor(one);
+  const wrongEra = correctAnswer.era === "ce" ? "bce" : "ce";
+  host.send({ ...correctAnswer, round: 2 });
+  host.send({ ...correctAnswer, era: "invalid" });
+  host.send(correctAnswer);
+  host.send({ ...correctAnswer, era: wrongEra });
+  outside.send(correctAnswer);
+  guest.send({ ...correctAnswer, era: wrongEra });
   const [first, peerFirst] = await Promise.all([host.next("reveal"), guest.next("reveal")]);
   assert.deepEqual(first, peerFirst);
   assert.deepEqual(first.responses.map(({ correct }) => correct), [true, false]);
+  assert.deepEqual(first.responses.map(({ era }) => era), [correctAnswer.era, wrongEra]);
 
   const [two, peerTwo] = await Promise.all([host.next("question"), guest.next("question")]);
   assert.deepEqual(two, peerTwo);
   assert.notEqual(two.event.id, one.event.id);
-  host.send({ type: "answer", digits: String(Math.abs(byId.get(two.event.id).year)), round: 2 });
+  host.send(answerFor(two));
   const [last, peerLast] = await Promise.all([host.next("reveal"), guest.next("reveal")]);
   assert.deepEqual(last, peerLast);
   assert.equal(last.responses[1].digits, null);
@@ -140,16 +150,16 @@ test("disconnect hands over the room and discards a departed player's submitted 
   await Promise.all([host.next("roster"), guest.next("roster")]);
   host.send({ type: "start", seconds: 5 });
   const [question] = await Promise.all([host.next("question"), guest.next("question"), other.next("question")]);
-  const digits = String(Math.abs(byId.get(question.event.id).year));
-  host.send({ type: "answer", digits, round: 1 });
+  const answer = answerFor(question);
+  host.send(answer);
   await host.next("accepted");
   await host.close();
   const roster = await guest.next("roster");
   assert.equal(roster.hostId, guest.id);
   assert.equal(roster.players.length, 2);
-  guest.send({ type: "answer", digits, round: 1 });
+  guest.send(answer);
   await guest.next("accepted");
-  other.send({ type: "answer", digits, round: 1 });
+  other.send(answer);
   const result = await guest.next("results");
   assert.deepEqual(result.players.map(({ score }) => score), [1, 1]);
 });

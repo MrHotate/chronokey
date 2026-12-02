@@ -94,10 +94,10 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
     const { round } = room;
     const event = room.deck[round - 1];
     const responses = [...room.players.values()].map((player) => {
-      const digits = room.answers.get(player.id) ?? null;
-      const correct = isCorrect(event.year, digits);
+      const { digits, era } = room.answers.get(player.id) ?? { digits: null, era: null };
+      const correct = isCorrect(event.year, digits, era);
       if (correct) player.score++;
-      return { id: player.id, digits, correct };
+      return { id: player.id, digits, era, correct };
     });
     room.history.push({ event, responses });
     broadcast(room, "reveal", { round, event, responses, players: publicPlayers(room) });
@@ -109,7 +109,7 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
   }
 
   function openQuestion(room) {
-    const { id, title, region, period, year } = room.deck[room.round++];
+    const { id, title, region, period } = room.deck[room.round++];
     room.phase = "question";
     room.answers = new Map();
     const durationMs = room.seconds * 1000;
@@ -118,7 +118,7 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
       round: room.round,
       total: room.deck.length,
       durationMs,
-      event: { id, title, region, period, era: year < 0 ? "bce" : "ce" }
+      event: { id, title, region, period }
     });
     schedule(room, Math.max(0, Math.ceil(room.deadline - performance.now())), () => reveal(room));
   }
@@ -205,8 +205,9 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
       }
       if (message.type === "answer" && room.phase === "question" && message.round === room.round &&
           performance.now() < room.deadline && !room.answers.has(client.id) &&
+          (message.era === "ce" || message.era === "bce") &&
           typeof message.digits === "string" && ANSWER.test(message.digits)) {
-        room.answers.set(client.id, message.digits);
+        room.answers.set(client.id, { digits: message.digits, era: message.era });
         send(client, "accepted", { round: room.round });
         if (room.answers.size === room.players.size) reveal(room);
       }

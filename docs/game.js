@@ -13,9 +13,13 @@ export function drawQuestions(events, count = ROUND_COUNT) {
 }
 
 export function yearLabel(year) {
-  return `${year < 0 ? "紀元前" : "西暦"}${Math.abs(year)}年`;
+  return `${eraLabel(year < 0 ? "bce" : "ce")}${Math.abs(year)}年`;
 }
 
-export function isCorrect(year, digits) {
-  return String(Math.abs(year)) === digits;
+export function eraLabel(era) {
+  return era === "bce" ? "紀元前" : "紀元後";
+}
+
+export function isCorrect(year, digits, era) {
+  return era === (year < 0 ? "bce" : "ce") && String(Math.abs(year)) === digits;
 }

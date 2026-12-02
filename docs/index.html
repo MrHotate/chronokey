@@ -42,11 +42,13 @@
             <div class="question-tags" id="question-tags"><span id="region">ヨーロッパ</span><span id="period">近世</span></div>
             <h2 id="event-title">バスティーユ牢獄の襲撃</h2>
             <div class="answer" id="answer" aria-label="年号の入力">
-              <span id="era">西暦</span>
+              <button class="era-toggle" id="era" type="button" disabled>
+                <span id="era-label">紀元後</span><span aria-hidden="true">⇄</span>
+              </button>
               <span class="digits" id="digits" aria-hidden="true">1789</span>
               <span class="year-suffix">年</span>
             </div>
-            <p class="question-feedback" id="feedback" role="status">練習では薄い数字がヒントになります</p>
+            <p class="question-feedback" id="feedback" role="status">薄い数字を入力。紀元前は数字の左をタップ</p>
             <a id="question-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>世界史の窓で確認 ↗</a>
             <button class="primary" id="practice-start" type="button">練習を始める <span aria-hidden="true">→</span></button>
           </div>
@@ -62,12 +64,10 @@
               <button type="button" data-digit="7" disabled>7</button>
               <button type="button" data-digit="8" disabled>8</button>
               <button type="button" data-digit="9" disabled>9</button>
-              <button type="button" data-digit="0" disabled>0</button>
-            </div>
-            <div class="answer-actions">
               <button class="secondary" id="erase" type="button" disabled>⌫ <span>1桁消す</span></button>
+              <button type="button" data-digit="0" disabled>0</button>
               <button class="submit" id="submit" type="button" disabled>回答 <span aria-hidden="true">↵</span></button>
-              <button class="primary next" id="practice-next" type="button" hidden>次の問題 <span aria-hidden="true">→</span></button>
+              <button class="primary" id="practice-next" type="button" hidden>次の問題 <span aria-hidden="true">→</span></button>
             </div>
           </div>
         </section>
@@ -138,8 +138,9 @@
             <div><dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>数字を入力</dd></div>
             <div><dt><kbd>Enter</kbd></dt><dd>回答する</dd></div>
             <div><dt><kbd>Backspace</kbd></dt><dd>1桁消す</dd></div>
+            <div><dt><kbd>-</kbd></dt><dd>紀元前・紀元後を切り替え</dd></div>
           </dl>
-          <p>紀元前221年なら <strong>221</strong> を入力。</p>
+          <p>紀元前221年なら、数字の左を <strong>紀元前</strong> に切り替えて <strong>221</strong> を入力。</p>
         </section>
       </aside>
     </div>

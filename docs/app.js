@@ -1,4 +1,4 @@
-import { ANSWER, ROOM_CODE, ROUND_COUNT, drawQuestions, isCorrect, yearLabel } from "./game.js";
+import { ANSWER, ROOM_CODE, ROUND_COUNT, drawQuestions, eraLabel, isCorrect, yearLabel } from "./game.js";
 
 const $ = (id) => document.getElementById(id);
 const keys = [...document.querySelectorAll("[data-digit]")];
@@ -9,6 +9,7 @@ let phase = "preview";
 let seconds = 10;
 let round = 1;
 let digits = "";
+let era = "ce";
 let ghost = "1789";
 let clockFrame;
 let deadline = 0;
@@ -80,13 +81,16 @@ function drawDigits() {
     }
   }
   $("digits").replaceChildren(...slots);
-  const era = $("era").textContent;
-  $("answer").setAttribute("aria-label", digits ? `${era}、入力 ${digits}` : ghost ? `${era}、ヒント ${ghost}` : `${era}の年号を入力`);
+  $("era-label").textContent = eraLabel(era);
+  $("era").classList.toggle("is-bce", era === "bce");
+  $("era").setAttribute("aria-label", `${eraLabel(era)}。押すと${eraLabel(era === "ce" ? "bce" : "ce")}に切り替え`);
+  $("answer").setAttribute("aria-label", digits ? `年号の入力 ${digits}` : ghost ? `年号のヒント ${ghost}` : "年号の入力");
 }
 
 function drawControls() {
   const ready = phase === "question" && !pendingAnswer && performance.now() < deadline;
   for (const key of keys) key.disabled = !ready;
+  $("era").disabled = !ready;
   $("erase").disabled = !ready || !digits;
   $("submit").disabled = !ready || !ANSWER.test(digits);
 }
@@ -97,23 +101,25 @@ function displayQuestion(event, count, total, showGhost) {
   $("event-title").textContent = event.title;
   $("region").textContent = event.region;
   $("period").textContent = event.period;
-  $("era").textContent = event.era === "bce" || event.year < 0 ? "紀元前" : "西暦";
   visible("question-tags", true);
   visible("answer", true);
   visible("question-source", false);
   digits = "";
+  era = "ce";
   ghost = showGhost ? String(Math.abs(event.year)) : "";
   pendingAnswer = false;
   drawDigits();
   $("feedback").classList.remove("correct");
-  $("feedback").textContent = $("era").textContent === "紀元前" ? "紀元前の数字だけを入力" : "数字を入力して回答";
+  $("feedback").textContent = showGhost && event.year < 0
+    ? "練習ヒント　紀元前に切り替えて入力"
+    : "紀元前にするには数字の左をタップ";
 }
 
 function preview() {
   resetClock();
   phase = "preview";
   displayQuestion({ title: "バスティーユ牢獄の襲撃", region: "ヨーロッパ", period: "近世", year: 1789 }, 1, ROUND_COUNT, true);
-  $("feedback").textContent = "練習では薄い数字がヒントになります";
+  $("feedback").textContent = "薄い数字を入力。紀元前は数字の左をタップ";
   drawClock(seconds * 1000, seconds * 1000);
   drawPanels();
 }
@@ -141,6 +147,8 @@ function drawPanels() {
 
 async function practiceStart() {
   phase = "loading";
+  $("event-title").textContent = "問題を準備中";
+  for (const id of ["question-tags", "answer", "question-source"]) visible(id, false);
   $("feedback").textContent = "問題を読み込んでいます…";
   drawPanels();
   try {
@@ -172,9 +180,10 @@ function nextPracticeQuestion() {
 function revealAnswer(event, response) {
   phase = "reveal";
   ghost = "";
+  era = event.year < 0 ? "bce" : "ce";
   digits = String(Math.abs(event.year));
   drawDigits();
-  const feedback = response?.correct ? "正解" : response?.digits ? `不正解　あなたの入力は ${response.digits}` : "時間切れ";
+  const feedback = response?.correct ? "正解" : response?.digits ? `不正解　あなたの入力は ${submittedYear(response)}` : "時間切れ";
   $("feedback").textContent = `${feedback}　正解は ${yearLabel(event.year)}`;
   $("feedback").classList.toggle("correct", Boolean(response?.correct));
   const link = $("question-source");
@@ -183,10 +192,14 @@ function revealAnswer(event, response) {
   drawPanels();
 }
 
+function submittedYear(response) {
+  return `${eraLabel(response.era)}${response.digits}年`;
+}
+
 function finishPracticeAnswer(value) {
   resetClock();
   const event = eventDeck[round - 1];
-  const response = { digits: value, correct: isCorrect(event.year, value) };
+  const response = { digits: value, era, correct: isCorrect(event.year, value, era) };
   practiceHistory.push({ event, responses: [response] });
   revealAnswer(event, response);
   $("practice-next").firstChild.textContent = round === eventDeck.length ? "結果を見る " : "次の問題 ";
@@ -242,7 +255,7 @@ function showResults(history, standings) {
     const detail = document.createElement("span");
     const link = document.createElement("a");
     title.textContent = event.title;
-    detail.textContent = `${response?.correct ? "○" : "×"} ${yearLabel(event.year)}${response && !response.correct ? (response.digits ? ` · 入力 ${response.digits}` : " · 時間切れ") : ""}`;
+    detail.textContent = `${response?.correct ? "○" : "×"} ${yearLabel(event.year)}${response && !response.correct ? (response.digits ? ` · 入力 ${submittedYear(response)}` : " · 時間切れ") : ""}`;
     link.textContent = "出典 ↗";
     link.href = event.source;
     link.target = "_blank";
@@ -269,10 +282,16 @@ function eraseDigit() {
   drawControls();
 }
 
+function toggleEra() {
+  if ($("era").disabled || performance.now() >= deadline) return;
+  era = era === "ce" ? "bce" : "ce";
+  drawDigits();
+}
+
 function submitAnswer() {
   if ($("submit").disabled || performance.now() >= deadline) return;
   if (mode === "practice") return finishPracticeAnswer(digits);
-  if (send({ type: "answer", digits, round })) {
+  if (send({ type: "answer", digits, era, round })) {
     pendingAnswer = true;
     $("feedback").textContent = "回答を送信しました…";
     drawControls();
@@ -428,6 +447,10 @@ for (const button of timeButtons) button.addEventListener("click", () => {
   drawPanels();
 });
 $("erase").addEventListener("click", eraseDigit);
+$("era").addEventListener("click", (event) => {
+  toggleEra();
+  if (event.detail > 0) $("era").blur();
+});
 $("submit").addEventListener("click", submitAnswer);
 $("practice-mode").addEventListener("click", () => setMode("practice"));
 $("lan-mode").addEventListener("click", () => setMode("lan"));
@@ -472,6 +495,7 @@ document.addEventListener("keydown", (event) => {
   if (phase !== "question") return;
   if (/^[0-9]$/.test(event.key)) typeDigit(event.key);
   else if (event.key === "Backspace") eraseDigit();
+  else if (event.key === "-" && !event.repeat) toggleEra();
   else if (event.key === "Enter" && !event.target.closest("a, button")) submitAnswer();
   else return;
   event.preventDefault();
