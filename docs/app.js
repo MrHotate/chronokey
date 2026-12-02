@@ -110,16 +110,13 @@ function displayQuestion(event, count, total, showGhost) {
   pendingAnswer = false;
   drawDigits();
   $("feedback").classList.remove("correct");
-  $("feedback").textContent = showGhost && event.year < 0
-    ? "練習ヒント　紀元前に切り替えて入力"
-    : "紀元前にするには数字の左をタップ";
+  $("feedback").textContent = showGhost && event.year < 0 ? "ヒント　紀元前" : "";
 }
 
 function preview() {
   resetClock();
   phase = "preview";
   displayQuestion({ title: "バスティーユ牢獄の襲撃", region: "ヨーロッパ", period: "近世", year: 1789 }, 1, ROUND_COUNT, true);
-  $("feedback").textContent = "薄い数字を入力。紀元前は数字の左をタップ";
   drawClock(seconds * 1000, seconds * 1000);
   drawPanels();
 }
