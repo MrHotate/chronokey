@@ -1,0 +1,426 @@
+[
+  {
+    "id": "marathon",
+    "title": "マラトンの戦いでアテネ側が勝利",
+    "year": -490,
+    "region": "ヨーロッパ",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0102-068.html"
+  },
+  {
+    "id": "alexander",
+    "title": "アレクサンドロスが東方遠征を開始",
+    "year": -334,
+    "region": "西アジア",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0102-095.html"
+  },
+  {
+    "id": "qin",
+    "title": "秦の始皇帝が中国を統一",
+    "year": -221,
+    "region": "東アジア",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0203-073.html"
+  },
+  {
+    "id": "liu-bang",
+    "title": "劉邦が漢の皇帝に即位",
+    "year": -202,
+    "region": "東アジア",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0203-084.html"
+  },
+  {
+    "id": "augustus",
+    "title": "オクタウィアヌスがアウグストゥスの称号を受ける",
+    "year": -27,
+    "region": "ヨーロッパ",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0103-072.html"
+  },
+  {
+    "id": "milan",
+    "title": "ミラノ勅令でキリスト教が公認される",
+    "year": 313,
+    "region": "ヨーロッパ",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0103-145.html"
+  },
+  {
+    "id": "west-rome",
+    "title": "西ローマ帝国の最後の皇帝が退位",
+    "year": 476,
+    "region": "ヨーロッパ",
+    "period": "古代",
+    "source": "https://www.y-history.net/appendix/wh0103-112.html"
+  },
+  {
+    "id": "sui",
+    "title": "隋が陳を滅ぼし中国を再統一",
+    "year": 589,
+    "region": "東アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0302-001.html"
+  },
+  {
+    "id": "tang",
+    "title": "李淵が唐を建国",
+    "year": 618,
+    "region": "東アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0302-011.html"
+  },
+  {
+    "id": "hijra",
+    "title": "ヒジュラでムハンマドがメディナへ移住",
+    "year": 622,
+    "region": "西アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0501-014.html"
+  },
+  {
+    "id": "abbasid",
+    "title": "アッバース朝が成立",
+    "year": 750,
+    "region": "西アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0501-045.html"
+  },
+  {
+    "id": "charlemagne",
+    "title": "カール大帝がローマ皇帝として戴冠",
+    "year": 800,
+    "region": "ヨーロッパ",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0601-068.html"
+  },
+  {
+    "id": "verdun",
+    "title": "ヴェルダン条約でフランク王国が三分割",
+    "year": 843,
+    "region": "ヨーロッパ",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0601-087.html"
+  },
+  {
+    "id": "norman",
+    "title": "ノルマン＝コンクェストでウィリアムが勝利",
+    "year": 1066,
+    "region": "ヨーロッパ",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0601-119.html"
+  },
+  {
+    "id": "clermont",
+    "title": "教皇がクレルモン宗教会議で十字軍を呼びかける",
+    "year": 1095,
+    "region": "ヨーロッパ",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0603_1-011.html"
+  },
+  {
+    "id": "mongol",
+    "title": "テムジンがチンギス＝ハンとなる",
+    "year": 1206,
+    "region": "東・中央アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0403-006.html"
+  },
+  {
+    "id": "magna-carta",
+    "title": "ジョン王がマグナ＝カルタを承認",
+    "year": 1215,
+    "region": "ヨーロッパ",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0603_2-007.html"
+  },
+  {
+    "id": "yuan",
+    "title": "フビライが国号を元と定める",
+    "year": 1271,
+    "region": "東アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0403-029.html"
+  },
+  {
+    "id": "ming",
+    "title": "朱元璋が明を建国",
+    "year": 1368,
+    "region": "東アジア",
+    "period": "中世",
+    "source": "https://www.y-history.net/appendix/wh0801-004.html"
+  },
+  {
+    "id": "columbus",
+    "title": "コロンブスが最初の航海でカリブ海の島に到達",
+    "year": 1492,
+    "region": "アメリカ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0901-019.html"
+  },
+  {
+    "id": "safavid",
+    "title": "イスマーイール1世がサファヴィー朝を開く",
+    "year": 1501,
+    "region": "西アジア",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0803-037.html"
+  },
+  {
+    "id": "luther",
+    "title": "ルターが「九十五か条の論題」を発表",
+    "year": 1517,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0903-009.html"
+  },
+  {
+    "id": "mughal",
+    "title": "バーブルがムガル帝国を建てる",
+    "year": 1526,
+    "region": "南アジア",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0804-004.html"
+  },
+  {
+    "id": "augsburg",
+    "title": "アウクスブルクの和議が成立",
+    "year": 1555,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0903-028.html"
+  },
+  {
+    "id": "armada",
+    "title": "アルマダ海戦でスペインの無敵艦隊が敗北",
+    "year": 1588,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0904-055_1.html"
+  },
+  {
+    "id": "westphalia",
+    "title": "ウェストファリア条約で三十年戦争が終結",
+    "year": 1648,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh0904-097.html"
+  },
+  {
+    "id": "glorious-revolution",
+    "title": "名誉革命でウィレムがイングランドに上陸",
+    "year": 1688,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh1001-070.html"
+  },
+  {
+    "id": "us-independence",
+    "title": "北米13植民地がアメリカ独立宣言を採択",
+    "year": 1776,
+    "region": "アメリカ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh1102-025.html"
+  },
+  {
+    "id": "bastille",
+    "title": "バスティーユ牢獄の襲撃",
+    "year": 1789,
+    "region": "ヨーロッパ",
+    "period": "近世",
+    "source": "https://www.y-history.net/appendix/wh1103_1-026.html"
+  },
+  {
+    "id": "haiti",
+    "title": "ハイチがフランスから独立",
+    "year": 1804,
+    "region": "アメリカ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1201-031.html"
+  },
+  {
+    "id": "vienna",
+    "title": "ウィーン会議の最終議定書に調印",
+    "year": 1815,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1201-009.html"
+  },
+  {
+    "id": "nanjing",
+    "title": "南京条約で第一次アヘン戦争が終結",
+    "year": 1842,
+    "region": "東アジア",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1303-031.html"
+  },
+  {
+    "id": "french-revolution-1848",
+    "title": "フランス二月革命で七月王政が崩壊",
+    "year": 1848,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1201-097.html"
+  },
+  {
+    "id": "india-rebellion",
+    "title": "インド大反乱が始まる",
+    "year": 1857,
+    "region": "南アジア",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1302-040.html"
+  },
+  {
+    "id": "suez",
+    "title": "スエズ運河が開通",
+    "year": 1869,
+    "region": "アフリカ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1202-068.html"
+  },
+  {
+    "id": "german-empire",
+    "title": "ドイツ帝国が成立",
+    "year": 1871,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1202-119.html"
+  },
+  {
+    "id": "sino-japanese-war",
+    "title": "日清戦争が始まる",
+    "year": 1894,
+    "region": "東アジア",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1303-138.html"
+  },
+  {
+    "id": "xinhai",
+    "title": "武昌蜂起をきっかけに辛亥革命が始まる",
+    "year": 1911,
+    "region": "東アジア",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1403-084.html"
+  },
+  {
+    "id": "sarajevo",
+    "title": "サライェヴォ事件が起きる",
+    "year": 1914,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1501-001.html"
+  },
+  {
+    "id": "february-revolution",
+    "title": "ロシア二月革命でロマノフ朝が倒れる",
+    "year": 1917,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1501-074.html"
+  },
+  {
+    "id": "versailles",
+    "title": "ヴェルサイユ条約に調印",
+    "year": 1919,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1502-011.html"
+  },
+  {
+    "id": "great-depression",
+    "title": "ウォール街の株価が大暴落し世界恐慌へ",
+    "year": 1929,
+    "region": "アメリカ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1504-001.html"
+  },
+  {
+    "id": "poland",
+    "title": "ドイツのポーランド侵攻で第二次世界大戦が始まる",
+    "year": 1939,
+    "region": "ヨーロッパ",
+    "period": "近代",
+    "source": "https://www.y-history.net/appendix/wh1505-016.html"
+  },
+  {
+    "id": "un",
+    "title": "国際連合憲章が発効し国連が発足",
+    "year": 1945,
+    "region": "国際関係",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1601-006.html"
+  },
+  {
+    "id": "partition",
+    "title": "インドとパキスタンが分離独立",
+    "year": 1947,
+    "region": "南アジア",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1601-122.html"
+  },
+  {
+    "id": "prc",
+    "title": "中華人民共和国の成立が宣言される",
+    "year": 1949,
+    "region": "東アジア",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1601-092.html"
+  },
+  {
+    "id": "bandung",
+    "title": "バンドンでアジア＝アフリカ会議が開かれる",
+    "year": 1955,
+    "region": "東南アジア",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1603-005.html"
+  },
+  {
+    "id": "stalin-criticism",
+    "title": "フルシチョフが党大会でスターリンを批判",
+    "year": 1956,
+    "region": "ヨーロッパ",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1602-035.html"
+  },
+  {
+    "id": "berlin-build",
+    "title": "東ドイツがベルリンの壁を建設",
+    "year": 1961,
+    "region": "ヨーロッパ",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1602-049.html"
+  },
+  {
+    "id": "berlin-fall",
+    "title": "ベルリンの壁が崩壊",
+    "year": 1989,
+    "region": "ヨーロッパ",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1602-049.html"
+  },
+  {
+    "id": "ussr-end",
+    "title": "ソ連が解体",
+    "year": 1991,
+    "region": "ヨーロッパ・アジア",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1501-117.html"
+  },
+  {
+    "id": "eu",
+    "title": "マーストリヒト条約が発効しEUが発足",
+    "year": 1993,
+    "region": "ヨーロッパ",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1701-060.html"
+  },
+  {
+    "id": "wto",
+    "title": "世界貿易機関（WTO）が発足",
+    "year": 1995,
+    "region": "国際関係",
+    "period": "現代",
+    "source": "https://www.y-history.net/appendix/wh1701-095.html"
+  }
+]

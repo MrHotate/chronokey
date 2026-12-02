@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="description" content="共通テスト向けの世界史年号を、10キーで練習。友だちと同じLANで年号対戦。">
+  <title>CHRONOKEY — 世界史年号トレーニング</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>CHRONO<span class="brand-accent">KEY</span></span></div>
+      <nav class="modes" aria-label="モード">
+        <button type="button" id="practice-mode" aria-pressed="true">練習</button>
+        <button type="button" id="lan-mode" aria-pressed="false">LAN対戦</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <p class="eyebrow"><span></span>世界史探究 <span class="eyebrow-separator">/</span> 共通テスト対策</p>
+      <h1 id="page-title">年号トレーニング</h1>
+      <p id="page-description">うっすら見える年号を、テンキーで打って覚えよう。</p>
+    </section>
+
+    <div class="layout">
+      <div class="main-column">
+        <section class="panel" id="game-panel" aria-label="年号クイズ">
+          <div class="game-top">
+            <p class="question-count"><span class="micro">問題</span> <strong id="round">01</strong><span id="round-total"> / 10</span></p>
+            <p class="timer" id="timer" aria-label="残り時間"><span class="timer-icon" aria-hidden="true"></span><span id="timer-value">10.0</span><small>s</small></p>
+          </div>
+          <div class="timer-track" aria-hidden="true"><div id="timer-bar"></div></div>
+
+          <div class="question">
+            <div class="question-tags" id="question-tags"><span id="region">ヨーロッパ</span><span id="period">近世</span></div>
+            <h2 id="event-title">バスティーユ牢獄の襲撃</h2>
+            <div class="answer" id="answer" aria-label="年号の入力">
+              <span id="era">西暦</span>
+              <span class="digits" id="digits" aria-hidden="true">1789</span>
+              <span class="year-suffix">年</span>
+            </div>
+            <p class="question-feedback" id="feedback" role="status">練習では薄い数字がヒントになります</p>
+            <a id="question-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>世界史の窓で確認 ↗</a>
+            <button class="primary" id="practice-start" type="button">練習を始める <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="controls">
+            <div id="keypad" class="keypad" aria-label="数字キーパッド">
+              <button type="button" data-digit="1" disabled>1</button>
+              <button type="button" data-digit="2" disabled>2</button>
+              <button type="button" data-digit="3" disabled>3</button>
+              <button type="button" data-digit="4" disabled>4</button>
+              <button type="button" data-digit="5" disabled>5</button>
+              <button type="button" data-digit="6" disabled>6</button>
+              <button type="button" data-digit="7" disabled>7</button>
+              <button type="button" data-digit="8" disabled>8</button>
+              <button type="button" data-digit="9" disabled>9</button>
+              <button type="button" data-digit="0" disabled>0</button>
+            </div>
+            <div class="answer-actions">
+              <button class="secondary" id="erase" type="button" disabled>⌫ <span>1桁消す</span></button>
+              <button class="submit" id="submit" type="button" disabled>回答 <span aria-hidden="true">↵</span></button>
+              <button class="primary next" id="practice-next" type="button" hidden>次の問題 <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel lobby-panel" id="lan-panel" aria-labelledby="lan-title" hidden>
+          <h2 id="lan-title">LAN対戦ルーム</h2>
+          <div id="lan-unavailable" hidden>
+            <p>ホストPCでこのアプリのLANサーバーを起動し、同じWi-Fiの端末からホストPCのHTTPアドレスを開いてください。</p>
+            <code>npm ci</code> <code>npm start</code>
+            <p>例 <code>http://192.168.1.23:3000</code></p>
+            <p><a id="guide-link" href="https://github.com/MrHotate/chronokey#lanで対戦する" target="_blank" rel="noopener noreferrer">PCでの起動ガイド ↗</a></p>
+          </div>
+          <form id="room-form" hidden>
+            <p>同じWi-Fiにいる2〜6人で対戦できます。</p>
+            <label for="nickname">ニックネーム</label>
+            <input id="nickname" name="nickname" placeholder="例　クロノ" maxlength="16" autocomplete="nickname" required>
+            <button class="primary" id="create-room" type="button">ルームを作る <span aria-hidden="true">＋</span></button>
+            <div class="divider"><span>コードで参加</span></div>
+            <label for="code">ルームコード</label>
+            <div class="join-line">
+              <input id="code" name="code" placeholder="5文字" aria-describedby="lan-status" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false">
+              <button class="secondary" id="join-room" type="submit">参加する</button>
+            </div>
+          </form>
+          <div id="room-lobby" hidden>
+            <p class="micro">ルームコード</p>
+            <p class="room-code" id="room-code"></p>
+            <label for="invite">参加リンク</label>
+            <div class="join-line">
+              <input id="invite" readonly>
+              <button class="secondary" id="copy-invite" type="button">コピー</button>
+            </div>
+            <p class="lobby-meta" id="lobby-meta"></p>
+            <button class="primary" id="match-start" type="button" disabled>対戦を始める <span aria-hidden="true">→</span></button>
+          </div>
+          <p id="lan-status" class="lan-status" role="status"></p>
+        </section>
+
+        <section class="panel results-panel" id="results-panel" aria-labelledby="results-title" hidden>
+          <h2 id="results-title" tabindex="-1">結果</h2>
+          <p id="result-summary" class="result-summary"></p>
+          <div id="result-actions" class="result-actions">
+            <button class="primary" id="replay" type="button">もう一度 <span aria-hidden="true">→</span></button>
+            <button class="secondary" id="back" type="button">戻る</button>
+          </div>
+          <h3>出題された事件</h3>
+          <ol id="review-list" class="review"></ol>
+        </section>
+      </div>
+
+      <aside class="side-column" aria-label="設定とスコア">
+        <section class="panel settings" id="settings">
+          <h2><span class="mini-icon" aria-hidden="true">◷</span> 制限時間</h2>
+          <div class="time-options" role="group" aria-label="1問あたりの制限時間">
+            <button type="button" data-time="5" aria-pressed="false"><strong>5</strong><small>秒</small></button>
+            <button type="button" data-time="10" aria-pressed="true"><strong>10</strong><small>秒</small></button>
+          </div>
+          <p>1問あたり</p>
+        </section>
+        <section class="panel scorebox" id="scorebox" hidden>
+          <h2><span class="mini-icon" aria-hidden="true">◇</span> <span id="score-title">スコア</span></h2>
+          <ol id="score-list" class="score-list"></ol>
+          <button id="leave-room" class="text-button" type="button">退室する</button>
+        </section>
+        <section class="panel input-guide">
+          <h2><span class="mini-icon" aria-hidden="true">⌨</span> 入力ガイド</h2>
+          <dl>
+            <div><dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>数字を入力</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>回答する</dd></div>
+            <div><dt><kbd>Backspace</kbd></dt><dd>1桁消す</dd></div>
+          </dl>
+          <p>紀元前221年なら <strong>221</strong> を入力。</p>
+        </section>
+      </aside>
+    </div>
+    <footer><span>CHRONOKEY</span><a href="https://www.y-history.net/appendix/appendix-yogo-nenpyo.html" target="_blank" rel="noopener noreferrer">史実の参照　世界史の窓 ↗</a></footer>
+  </main>
+</body>
+</html>
