@@ -1,6 +1,6 @@
 # CHRONOKEY
 
-世界史探究・共通テスト向けの年号暗記アプリです。提供された写真8ページの年号から、297問を収録しています。練習では薄く表示される年号を見ながら入力し、LAN対戦では同じ問題に同時に回答します。
+世界史探究・共通テスト向けの年号暗記アプリです。提供された写真12ページの年号から、516問を収録しています。練習では薄く表示される年号を見ながら入力し、LAN対戦では同じ問題に同時に回答します。
 
 ## 遊び方
 
@@ -39,7 +39,7 @@ LANサーバーは画面とWebSocketを同じホストから配信します。Gi
 
 ## 問題データとテスト
 
-問題は [docs/events.json](docs/events.json) にあります。`page` は写真に写った資料のページ番号（13〜20）です。年号を確認する主な資料は [世界史の窓の用語・年表](https://www.y-history.net/appendix/appendix-yogo-nenpyo.html) で、章立ては [山川出版社の目次](https://www.yamakawa.co.jp/statics/textbook_files/text_sample/shousetusekaishi.pdf#page=3) に合わせています。問題文と語呂はアプリ用に作成しました。各問から用語解説か該当する世紀の年表を開けます。`year` は紀元前を負の整数、紀元後を正の整数で記録します。世紀だけの項目や、写真の表記で出来事を特定しにくい年は省いています。
+問題は [docs/events.json](docs/events.json) にあります。`page` は写真に写った資料のページ番号（13〜24）です。年号を確認する主な資料は [世界史の窓の用語・年表](https://www.y-history.net/appendix/appendix-yogo-nenpyo.html) で、章立ては [山川出版社の目次](https://www.yamakawa.co.jp/statics/textbook_files/text_sample/shousetusekaishi.pdf#page=3) に合わせています。問題文と語呂はアプリ用に作成しました。各問から用語解説か該当する世紀の年表を開けます。`year` は紀元前を負の整数、紀元後を正の整数で記録します。世紀だけの項目や、写真の表記で出来事を特定しにくい年は省いています。
 
 ```sh
 npm ci

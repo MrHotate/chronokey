@@ -10,13 +10,13 @@ const events = JSON.parse(await readFile(new URL("../docs/events.json", import.m
 const byId = new Map(events.map((event) => [event.id, event]));
 
 test("question bank has unique IDs, supported year values and source links", () => {
-  assert.equal(events.length, 297);
+  assert.equal(events.length, 516);
   assert.equal(byId.size, events.length);
   assert(events.some(({ year }) => year < 0));
   for (const { year, source, title, region, period, chapter, page, mnemonic } of events) {
     assert(Number.isInteger(year) && ANSWER.test(String(Math.abs(year))));
     assert(title && region && period && mnemonic);
-    assert(Number.isInteger(page) && page >= 13 && page <= 20);
+    assert(Number.isInteger(page) && page >= 13 && page <= 24);
     assert(Number.isInteger(chapter) && chapter >= 1 && chapter < CHAPTERS.length);
     assert.match(source, /^https:\/\/www\.y-history\.net\/appendix\/[\w-]+\.html(?:#\d+c-(?:bc|ad))?$/);
   }
@@ -25,7 +25,10 @@ test("question bank has unique IDs, supported year values and source links", () 
   const chapter = drawQuestions(events, 10, 1);
   assert.equal(chapter.length, events.filter((event) => event.chapter === 1).length);
   assert(chapter.every((event) => event.chapter === 1));
-  assert.equal(drawQuestions(events, 10, 19).length, 0);
+  const lateChapter = drawQuestions(events, 10, 19);
+  assert.equal(lateChapter.length, 10);
+  assert(lateChapter.every((event) => event.chapter === 19 && event.page >= 23));
+  assert.equal(drawQuestions(events, 10, CHAPTERS.length).length, 0);
   assert.equal(yearLabel(-221), "紀元前221年");
   assert.equal(isCorrect(-221, "221", "bce"), true);
   assert.equal(isCorrect(-221, "221", "ce"), false);
@@ -105,7 +108,7 @@ test("room filters chapters, reveals the whole round for 1.5 seconds, times out 
   await host.next("roster");
   const outside = await enter(connect, "別ルーム");
   guest.send({ type: "start", seconds: 10 });
-  host.send({ type: "start", seconds: 10, chapter: 19 });
+  host.send({ type: "start", seconds: 10, chapter: CHAPTERS.length });
   host.send({ type: "start", seconds: 5, chapter: 1 });
   const starts = await Promise.all([host.next("countdown"), guest.next("countdown")]);
   assert.equal(starts[0].seconds, 5);
@@ -147,12 +150,15 @@ test("room filters chapters, reveals the whole round for 1.5 seconds, times out 
   assert.equal(result.history.length, 2);
   assert.deepEqual(result.players.map(({ score }) => score), [2, 0]);
 
-  host.send({ type: "start", seconds: 10 });
+  host.send({ type: "start", seconds: 10, chapter: 19 });
   const [rematch, peerRematch] = await Promise.all([host.next("countdown"), guest.next("countdown")]);
   assert.deepEqual(rematch, peerRematch);
   assert.equal(rematch.seconds, 10);
+  assert.equal(rematch.chapter, 19);
   assert.deepEqual(rematch.players.map(({ score }) => score), [0, 0]);
-  assert.equal((await guest.next("question")).durationMs, 10000);
+  const rematchQuestion = await guest.next("question");
+  assert.equal(rematchQuestion.durationMs, 10000);
+  assert.equal(byId.get(rematchQuestion.event.id).chapter, 19);
 });
 
 test("disconnect hands over the room and discards a departed player's submitted answer", async (t) => {
