@@ -330,3 +330,20 @@ footer a { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   .keypad button:active:not(:disabled) { transform: none; }
 }
+
+.study-pass { margin-top: 12px; }
+#study-style-field { margin-top: 0; padding-top: 0; border-top: 0; }
+.timeline-panel { padding: clamp(14px, 4vw, 26px); min-width: 0; }
+.timeline-title { margin: 0; }
+.timeline-options { display: grid; gap: 7px; }
+.timeline-option { text-align: left; min-height: 44px; white-space: normal; }
+.timeline-selection { margin: 0; padding-left: 1.6rem; }
+.timeline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.timeline-description, .timeline-status { color: var(--muted); }
+.timeline-body h3 { font-size: .9rem; margin: .85rem 0 .35rem; }
+@media (max-width: 760px) {
+  #time-field { display: contents; }
+}
+@media (max-width: 360px) {
+  .modes button { padding-inline: 5px; }
+}

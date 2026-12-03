@@ -1,5 +1,8 @@
 import { ANSWER, CHAPTERS, ROOM_CODE, ROUND_COUNT, chapterLabel, drawQuestions, eraLabel, isCorrect, yearLabel } from "./game.js";
 
+import { mountTimeline } from "./chronology.js";
+import { queueRetry, readStudy, reviewRecord, saveStudy, selectStudy, studyCounts } from "./study.js";
+
 const $ = (id) => document.getElementById(id);
 const keys = [...document.querySelectorAll("[data-digit]")];
 const timeButtons = [...document.querySelectorAll("[data-time]")];
@@ -18,6 +21,11 @@ let deadline = 0;
 let clockVersion = 0;
 let eventDeck = [];
 let practiceHistory = [];
+let studyStyle = "recall";
+let initialQuestionCount = 0;
+let storage;
+try { storage = window.localStorage; } catch {}
+const studyState = readStudy(storage);
 let practiceBank;
 let bankRequest;
 let serverInfo;
@@ -29,6 +37,16 @@ let roomCode;
 let players = [];
 let pendingRoomAction = false;
 let pendingAnswer = false;
+
+const isRecall = () => mode === "practice" && studyStyle === "recall";
+const scopeEvents = (bank) => practiceChapter === -1 ? bank.filter((event) => event.year <= 700)
+  : practiceChapter ? bank.filter((event) => event.chapter === practiceChapter) : bank;
+const practiceScopeLabel = () => practiceChapter === -1 ? "7世紀末まで" : chapterLabel(practiceChapter);
+const timeline = mountTimeline($("timeline-panel"), {
+  getEvents: async () => scopeEvents(await loadQuestionBank()),
+  getPriorityIds: () => Object.entries(studyState).filter(([, r]) => r.misses > 0)
+    .sort(([, a], [, b]) => b.lastDay - a.lastDay || b.misses - a.misses).map(([id]) => id),
+});
 
 function visible(id, show) {
   $(id).hidden = !show;
@@ -120,9 +138,9 @@ function displayQuestion(event, count, total, showGhost) {
 function preview() {
   resetClock();
   phase = "preview";
-  displayQuestion({ title: "バスティーユ牢獄の襲撃", region: "ヨーロッパ", period: "近世", year: 1789 }, 1, ROUND_COUNT, true);
-  if (practiceChapter > 0) {
-    $("event-title").textContent = chapterLabel(practiceChapter);
+  displayQuestion({ title: "バスティーユ牢獄の襲撃", region: "ヨーロッパ", period: "近世", year: 1789 }, 1, ROUND_COUNT, studyStyle === "trace");
+  if (practiceChapter !== 0 || studyStyle === "recall") {
+    $("event-title").textContent = practiceChapter === 0 ? "今日の年号練習" : practiceScopeLabel();
     $("round").textContent = "–";
     $("round-total").textContent = "";
     visible("question-tags", false);
@@ -134,12 +152,26 @@ function preview() {
 
 function drawPanels() {
   const playing = ["preview", "loading", "countdown", "question", "reveal"].includes(phase);
-  visible("game-panel", playing);
+  visible("game-panel", playing && mode !== "timeline");
+  visible("timeline-panel", mode === "timeline");
+  const timed = mode === "lan" || (mode === "practice" && studyStyle === "trace");
+  visible("timer", timed);
+  visible("timer-track", timed);
+  visible("time-field", timed);
+  visible("practice-pass", isRecall() && phase === "question");
+  visible("study-style-field", mode === "practice");
+  $("study-style").disabled = !["preview", "results"].includes(phase);
+  const counts = isRecall() && practiceBank ? studyCounts(scopeEvents(practiceBank), studyState) : null;
+  const hasStudy = !counts || counts.due + counts.fresh > 0;
+  visible("study-counts", Boolean(counts) && phase === "preview");
+  if (counts) $("study-counts").textContent = hasStudy
+    ? `今日の復習 ${counts.due}問 · 未学習 ${counts.fresh}問`
+    : "この範囲の今日の復習は完了。別の範囲を選ぶか、見て打つ練習に切り替えられます。";
   visible("lan-panel", mode === "lan" && phase === "lobby");
   visible("results-panel", phase === "results");
   visible("scorebox", mode === "lan" && Boolean(playerId));
   visible("practice-start", phase === "preview" || phase === "loading");
-  $("practice-start").disabled = phase === "loading";
+  $("practice-start").disabled = phase === "loading" || !hasStudy;
   visible("practice-next", mode === "practice" && phase === "reveal");
   visible("submit", !(mode === "practice" && phase === "reveal"));
   visible("controls", mode === "practice" || phase !== "reveal");
@@ -147,11 +179,13 @@ function drawPanels() {
   visible("room-form", Boolean(serverInfo) && !roomCode);
   visible("room-lobby", Boolean(roomCode));
   visible("lan-unavailable", serverInfo === false && !roomCode);
-  const settingsOpen = ["preview", "lobby", "results"].includes(phase);
+  const settingsOpen = ["preview", "lobby", "results", "timeline"].includes(phase);
   const isGuest = mode === "lan" && Boolean(roomCode) && playerId !== hostId;
   visible("chapter-field", settingsOpen && Boolean(practiceBank) && !isGuest &&
-    (mode === "practice" || Boolean(serverInfo)));
-  $("chapter").value = String(mode === "practice" ? practiceChapter : lanChapter);
+    (mode !== "lan" || Boolean(serverInfo)));
+  $("early-scope").hidden = mode === "lan";
+  $("early-scope").disabled = mode === "lan";
+  $("chapter").value = String(mode === "lan" ? lanChapter : practiceChapter);
   $("chapter").disabled = !settingsOpen || isGuest;
   for (const button of timeButtons) {
     button.setAttribute("aria-pressed", Number(button.dataset.time) === seconds);
@@ -190,8 +224,10 @@ async function practiceStart() {
   try {
     const bank = await loadQuestionBank();
     if (mode !== "practice" || phase !== "loading") return;
-    eventDeck = drawQuestions(bank, ROUND_COUNT, practiceChapter);
-    if (!eventDeck.length) throw new Error("chapter has no questions");
+    const pool = scopeEvents(bank);
+    eventDeck = isRecall() ? selectStudy(pool, studyState, { limit: ROUND_COUNT }) : drawQuestions(pool, ROUND_COUNT);
+    if (!eventDeck.length) return preview();
+    initialQuestionCount = eventDeck.length;
     practiceHistory = [];
     round = 1;
     nextPracticeQuestion();
@@ -205,8 +241,12 @@ async function practiceStart() {
 
 function nextPracticeQuestion() {
   phase = "question";
-  displayQuestion(eventDeck[round - 1], round, eventDeck.length, true);
-  runClock(seconds * 1000, null, () => finishPracticeAnswer(null));
+  const retry = round > initialQuestionCount;
+  displayQuestion(eventDeck[round - 1], retry ? round - initialQuestionCount : round,
+    retry ? eventDeck.length - initialQuestionCount : initialQuestionCount, !isRecall());
+  if (retry) $("feedback").textContent = "間違えた問題をもう一度";
+  if (isRecall()) deadline = Infinity;
+  else runClock(seconds * 1000, null, () => finishPracticeAnswer(null));
   drawPanels();
 }
 
@@ -216,7 +256,8 @@ function revealAnswer(event, response) {
   era = event.year < 0 ? "bce" : "ce";
   digits = String(Math.abs(event.year));
   drawDigits();
-  const feedback = response?.correct ? "正解" : response?.digits ? `不正解　あなたの入力は ${submittedYear(response)}` : "時間切れ";
+  const feedback = response?.passed ? "答えを確認" : response?.correct ? "正解"
+    : response?.digits ? `不正解　あなたの入力は ${submittedYear(response)}` : "時間切れ";
   $("feedback").textContent = mode === "practice" ? `${feedback}　正解は ${yearLabel(event.year)}` : "";
   $("feedback").classList.toggle("correct", Boolean(response?.correct));
   const link = $("question-source");
@@ -246,11 +287,18 @@ function submittedYear(response) {
   return `${eraLabel(response.era)}${response.digits}年`;
 }
 
-function finishPracticeAnswer(value) {
+function finishPracticeAnswer(value, passed = false) {
+  if (mode !== "practice" || phase !== "question") return;
   resetClock();
   const event = eventDeck[round - 1];
-  const response = { digits: value, era, correct: isCorrect(event.year, value, era) };
-  practiceHistory.push({ event, responses: [response] });
+  const response = { digits: value, era, passed, correct: isCorrect(event.year, value, era) };
+  const retry = round > initialQuestionCount;
+  if (isRecall()) {
+    studyState[event.id] = reviewRecord(studyState[event.id], response.correct);
+    saveStudy(storage, studyState);
+    if (!response.correct) queueRetry(eventDeck, round - 1, initialQuestionCount);
+  }
+  practiceHistory.push({ event, responses: [response], retry });
   revealAnswer(event, response);
   $("practice-next").firstChild.textContent = round === eventDeck.length ? "結果を見る " : "次の問題 ";
 }
@@ -287,27 +335,32 @@ function showResults(history, standings) {
   phase = "results";
   visible("replay", true);
   $("back").textContent = mode === "practice" ? "練習に戻る" : "退室する";
-  $("result-chapter").textContent = chapterLabel(mode === "practice" ? practiceChapter : lanChapter);
+  $("result-chapter").textContent = mode === "practice" ? practiceScopeLabel() : chapterLabel(lanChapter);
   if (mode === "practice") {
-    const points = history.filter(({ responses }) => responses[0].correct).length;
-    $("result-summary").textContent = `${points} / ${history.length} 問正解`;
-    $("replay").firstChild.textContent = "もう一度 ";
-    $("replay").disabled = false;
+    const first = history.filter(({ retry }) => !retry);
+    const points = first.filter(({ responses }) => responses[0].correct).length;
+    const retryCount = history.length - first.length;
+    $("result-summary").textContent = isRecall()
+      ? `初回ヒントなし ${points} / ${first.length} 問${retryCount ? ` · 解き直し ${retryCount}問` : ""}`
+      : `見て打つ練習 ${points} / ${first.length} 問`;
+    $("replay").firstChild.textContent = isRecall() ? "次のセット " : "もう一度 ";
+    const counts = studyCounts(scopeEvents(practiceBank), studyState);
+    $("replay").disabled = isRecall() && counts.due + counts.fresh === 0;
   } else {
     const best = Math.max(...standings.map(({ score }) => score));
     const leaders = standings.filter(({ score }) => score === best).map(({ name }) => name).join("、");
     $("result-summary").textContent = `${leaders} が${standings.filter(({ score }) => score === best).length > 1 ? "同率" : ""}1位 · ${best} / ${history.length} 点`;
     matchPlayers(standings, hostId);
   }
-  $("review-list").replaceChildren(...history.map(({ event, responses }) => {
+  $("review-list").replaceChildren(...history.map(({ event, responses, retry }) => {
     const response = mode === "practice" ? responses[0] : responses.find(({ id }) => id === playerId);
     const row = document.createElement("li");
     const title = document.createElement("strong");
     const detail = document.createElement("span");
     const mnemonic = document.createElement("p");
     const link = document.createElement("a");
-    title.textContent = event.title;
-    detail.textContent = `${response?.correct ? "○" : "×"} ${yearLabel(event.year)}${response && !response.correct ? (response.digits ? ` · 入力 ${submittedYear(response)}` : " · 時間切れ") : ""}`;
+    title.textContent = retry ? `解き直し · ${event.title}` : event.title;
+    detail.textContent = `${response?.correct ? "○" : "×"} ${yearLabel(event.year)}${response && !response.correct ? (response.passed ? " · パス" : response.digits ? ` · 入力 ${submittedYear(response)}` : " · 時間切れ") : ""}`;
     link.textContent = "出典 ↗";
     link.href = event.source;
     link.target = "_blank";
@@ -396,14 +449,22 @@ function leaveRoom(message = "") {
 async function setMode(nextMode) {
   if (mode === nextMode) return;
   leaveRoom();
+  if (mode === "timeline") timeline.cancel();
   mode = nextMode;
   $("practice-mode").setAttribute("aria-pressed", mode === "practice");
+  $("timeline-mode").setAttribute("aria-pressed", mode === "timeline");
   $("lan-mode").setAttribute("aria-pressed", mode === "lan");
-  $("page-title").textContent = mode === "practice" ? "年号トレーニング" : "年号バトル";
+  $("page-title").textContent = mode === "practice" ? "年号トレーニング" : mode === "timeline" ? "年代順に並べ替え" : "年号バトル";
   $("page-description").textContent = mode === "practice"
-    ? "うっすら見える年号を、テンキーで打って覚えよう。"
+    ? "年号を見ずに思い出そう。復習が必要な問題から出題します。"
+    : mode === "timeline" ? "年号を隠した出来事を、古いものから順に選ぼう。"
     : "同じLANで集まって、世界史の年号で勝負。";
   if (mode === "practice") return preview();
+  if (mode === "timeline") {
+    phase = "timeline";
+    drawPanels();
+    return timeline.start();
+  }
   phase = "lobby";
   setNotice(serverInfo === undefined ? "LANサーバーを確認しています…" : "");
   drawPanels();
@@ -500,9 +561,10 @@ function startMatch() {
 
 $("chapter").addEventListener("change", (event) => {
   const chapter = Number(event.target.value);
-  if (mode === "practice") {
+  if (mode !== "lan") {
     practiceChapter = chapter;
-    if (phase === "preview") preview();
+    if (mode === "timeline") timeline.start();
+    else preview();
   } else {
     lanChapter = chapter;
   }
@@ -525,6 +587,12 @@ $("era").addEventListener("click", (event) => {
 $("submit").addEventListener("click", submitAnswer);
 $("practice-mode").addEventListener("click", () => setMode("practice"));
 $("lan-mode").addEventListener("click", () => setMode("lan"));
+$("timeline-mode").addEventListener("click", () => setMode("timeline"));
+$("study-style").addEventListener("change", (event) => {
+  studyStyle = event.target.value;
+  preview();
+});
+$("practice-pass").addEventListener("click", () => finishPracticeAnswer(null, true));
 $("practice-start").addEventListener("click", practiceStart);
 $("practice-next").addEventListener("click", advancePractice);
 $("create-room").addEventListener("click", () => requestRoom("create"));

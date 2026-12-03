@@ -12,6 +12,8 @@ const assets = new Map([
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/game.js", ["game.js", "text/javascript; charset=utf-8"]],
+  ["/study.js", ["study.js", "text/javascript; charset=utf-8"]],
+  ["/chronology.js", ["chronology.js", "text/javascript; charset=utf-8"]],
   ["/events.json", ["events.json", "application/json; charset=utf-8"]],
   ["/favicon.png", ["favicon.png", "image/png"]]
 ]);

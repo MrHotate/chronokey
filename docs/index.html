@@ -16,6 +16,7 @@
       <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>CHRONO<span class="brand-accent">KEY</span></span></div>
       <nav class="modes" aria-label="モード">
         <button type="button" id="practice-mode" aria-pressed="true">練習</button>
+        <button type="button" id="timeline-mode" aria-pressed="false">並べ替え</button>
         <button type="button" id="lan-mode" aria-pressed="false">LAN対戦</button>
       </nav>
     </div>
@@ -26,7 +27,7 @@
       <div class="orbital" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
       <p class="eyebrow"><span></span>世界史探究 <span class="eyebrow-separator">/</span> 共通テスト対策</p>
       <h1 id="page-title">年号トレーニング</h1>
-      <p id="page-description">うっすら見える年号を、テンキーで打って覚えよう。</p>
+      <p id="page-description">年号を見ずに思い出そう。復習が必要な問題から出題します。</p>
     </section>
 
     <div class="layout">
@@ -36,7 +37,7 @@
             <p class="question-count"><span class="micro">問題</span> <strong id="round">01</strong><span id="round-total"> / 10</span></p>
             <p class="timer" id="timer" aria-label="残り時間"><span class="timer-icon" aria-hidden="true"></span><span id="timer-value">10.0</span><small>s</small></p>
           </div>
-          <div class="timer-track" aria-hidden="true"><div id="timer-bar"></div></div>
+          <div class="timer-track" id="timer-track" aria-hidden="true"><div id="timer-bar"></div></div>
 
           <div class="question">
             <div class="question-tags" id="question-tags"><span id="region">ヨーロッパ</span><span id="period">近世</span></div>
@@ -52,6 +53,8 @@
             <p id="mnemonic" class="mnemonic" hidden></p>
             <ul id="round-outcomes" class="round-outcomes" aria-label="全員の正誤" hidden></ul>
             <a id="question-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>世界史の窓で確認 ↗</a>
+            <p class="result-chapter" id="study-counts" role="status" hidden></p>
+            <button class="secondary study-pass" id="practice-pass" type="button" hidden>わからない・正解を見る</button>
             <button class="primary" id="practice-start" type="button">練習を始める <span aria-hidden="true">→</span></button>
           </div>
 
@@ -73,6 +76,8 @@
             </div>
           </div>
         </section>
+
+        <section class="panel timeline-panel" id="timeline-panel" aria-label="年代順に並べ替え" hidden></section>
 
         <section class="panel lobby-panel" id="lan-panel" aria-labelledby="lan-title" hidden>
           <h2 id="lan-title">LAN対戦ルーム</h2>
@@ -131,16 +136,23 @@
 
       <aside class="side-column" aria-label="設定とスコア">
         <section class="panel settings" id="settings">
+          <div class="chapter-field" id="study-style-field">
+            <label for="study-style">練習スタイル</label>
+            <select id="study-style"><option value="recall">思い出す（時間無制限）</option><option value="trace">見て打つ（タイマーつき）</option></select>
+          </div>
+          <div id="time-field">
           <h2><span class="mini-icon" aria-hidden="true">◷</span> 制限時間</h2>
           <div class="time-options" role="group" aria-label="1問あたりの制限時間">
             <button type="button" data-time="5" aria-pressed="false"><strong>5</strong><small>秒</small></button>
             <button type="button" data-time="10" aria-pressed="true"><strong>10</strong><small>秒</small></button>
           </div>
           <p>1問あたり</p>
+          </div>
           <div class="chapter-field" id="chapter-field">
             <label for="chapter">出題範囲</label>
             <select id="chapter" name="chapter">
               <option value="0">全章ミックス</option>
+              <option value="-1" id="early-scope">7世紀末まで</option>
             </select>
           </div>
         </section>
