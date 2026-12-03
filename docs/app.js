@@ -1,5 +1,6 @@
 import { ANSWER, CHAPTERS, ROOM_CODE, ROUND_COUNT, chapterLabel, drawQuestions, eraLabel, isCorrect, yearLabel } from "./game.js";
 
+import { mountCamp } from "./camp.js";
 import { mountTimeline } from "./chronology.js";
 import { queueRetry, readStudy, reviewRecord, saveStudy, selectStudy, studyCounts } from "./study.js";
 
@@ -46,6 +47,16 @@ const timeline = mountTimeline($("timeline-panel"), {
   getEvents: async () => scopeEvents(await loadQuestionBank()),
   getPriorityIds: () => Object.entries(studyState).filter(([, r]) => r.misses > 0)
     .sort(([, a], [, b]) => b.lastDay - a.lastDay || b.misses - a.misses).map(([id]) => id),
+});
+
+const camp = mountCamp($("camp-panel"), {
+  getEvents: loadQuestionBank,
+  storage,
+  onExit: () => setMode("practice"),
+  onRecall: (event, correct) => {
+    studyState[event.id] = reviewRecord(studyState[event.id], correct);
+    saveStudy(storage, studyState);
+  },
 });
 
 function visible(id, show) {
@@ -154,6 +165,9 @@ function drawPanels() {
   const playing = ["preview", "loading", "countdown", "question", "reveal"].includes(phase);
   visible("game-panel", playing && mode !== "timeline");
   visible("timeline-panel", mode === "timeline");
+  visible("camp-panel", mode === "camp");
+  visible("camp-mode", mode === "practice" && phase === "preview");
+  visible("settings", mode !== "camp");
   const timed = mode === "lan" || (mode === "practice" && studyStyle === "trace");
   visible("timer", timed);
   visible("timer-track", timed);
@@ -450,20 +464,31 @@ async function setMode(nextMode) {
   if (mode === nextMode) return;
   leaveRoom();
   if (mode === "timeline") timeline.cancel();
+  if (mode === "camp") {
+    camp.cancel();
+    if (location.hash === "#camp") history.replaceState(null, "", location.pathname + location.search);
+  }
   mode = nextMode;
   $("practice-mode").setAttribute("aria-pressed", mode === "practice");
   $("timeline-mode").setAttribute("aria-pressed", mode === "timeline");
   $("lan-mode").setAttribute("aria-pressed", mode === "lan");
-  $("page-title").textContent = mode === "practice" ? "年号トレーニング" : mode === "timeline" ? "年代順に並べ替え" : "年号バトル";
+  $("page-title").textContent = mode === "practice" ? "年号トレーニング" : mode === "timeline" ? "年代順に並べ替え" : mode === "camp" ? "対戦準備" : "年号バトル";
   $("page-description").textContent = mode === "practice"
     ? "年号を見ずに思い出そう。復習が必要な問題から出題します。"
     : mode === "timeline" ? "年号を隠した出来事を、古いものから順に選ぼう。"
+    : mode === "camp" ? "5問ずつ覚えて、最後は本番と同じ秒数で試そう。"
     : "同じLANで集まって、世界史の年号で勝負。";
   if (mode === "practice") return preview();
   if (mode === "timeline") {
     phase = "timeline";
     drawPanels();
     return timeline.start();
+  }
+  if (mode === "camp") {
+    phase = "camp";
+    history.replaceState(null, "", location.pathname + location.search + "#camp");
+    drawPanels();
+    return camp.start();
   }
   phase = "lobby";
   setNotice(serverInfo === undefined ? "LANサーバーを確認しています…" : "");
@@ -588,6 +613,7 @@ $("submit").addEventListener("click", submitAnswer);
 $("practice-mode").addEventListener("click", () => setMode("practice"));
 $("lan-mode").addEventListener("click", () => setMode("lan"));
 $("timeline-mode").addEventListener("click", () => setMode("timeline"));
+$("camp-mode").addEventListener("click", () => setMode("camp"));
 $("study-style").addEventListener("change", (event) => {
   studyStyle = event.target.value;
   preview();
@@ -642,6 +668,11 @@ document.addEventListener("keydown", (event) => {
 
 preview();
 loadQuestionBank().catch(() => {});
+if (location.hash === "#camp") setMode("camp");
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#camp") setMode("camp");
+  else if (mode === "camp") setMode("practice");
+});
 const inviteCode = new URLSearchParams(location.hash.slice(1)).get("room");
 if (inviteCode && ROOM_CODE.test(inviteCode)) {
   $("code").value = inviteCode;

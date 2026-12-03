@@ -93,11 +93,11 @@ function answerFor(question) {
 
 test("host serves the same public files and LAN metadata over HTTP", async (t) => {
   const { address } = await setup(t);
-  const responses = await Promise.all(["/", "/styles.css", "/app.js", "/game.js", "/study.js", "/chronology.js", "/events.json", "/favicon.png", "/lan-info", "/server.js"].map((path) => fetch(address + path)));
-  assert.deepEqual(responses.map((response) => response.status), [200, 200, 200, 200, 200, 200, 200, 200, 200, 404]);
+  const responses = await Promise.all(["/", "/styles.css", "/app.js", "/game.js", "/study.js", "/chronology.js", "/camp.js", "/events.json", "/favicon.png", "/lan-info", "/server.js"].map((path) => fetch(address + path)));
+  assert.deepEqual(responses.map((response) => response.status), [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 404]);
   assert.match(await responses[0].text(), /\.\/styles\.css/);
-  assert.equal((await responses[6].json()).length, events.length);
-  assert.equal((await responses[8].json()).playerLimit, 6);
+  assert.equal((await responses[7].json()).length, events.length);
+  assert.equal((await responses[9].json()).playerLimit, 6);
 });
 
 test("room filters chapters, reveals the whole round for 1.5 seconds, times out and rematches", async (t) => {

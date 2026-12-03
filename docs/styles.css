@@ -347,3 +347,26 @@ footer a { color: var(--muted); }
 @media (max-width: 360px) {
   .modes button { padding-inline: 5px; }
 }
+
+.camp-entry { margin: 8px 0 0 5px; }
+.camp-panel { min-width: 0; padding: clamp(14px, 5vw, 26px); }
+.camp-panel p { margin: .55rem 0; }
+.camp-title { margin: 0 0 .8rem; overflow-wrap: anywhere; }
+.camp-panel .camp-kicker { color: var(--accent); margin: 0 0 .5rem; }
+.camp-progress { color: var(--accent); font-weight: 750; }
+.camp-feedback:not(:empty) { margin-top: 14px; padding: 12px; border: 1px solid var(--edge); border-radius: 8px; }
+.camp-feedback > strong { font: 700 1.4rem/1.4 var(--mono); }
+.camp-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.camp-actions > button { min-height: 44px; }
+.camp-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.camp-choice { min-height: 48px; font-size: 1rem; }
+.camp-answer { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.camp-digits { min-width: 4.4ch; font: 800 1.7rem/1 var(--mono); letter-spacing: .06em; }
+.camp-keypad { max-width: 560px; margin-inline: 0; }
+.camp-timer { font: 700 1.05rem/1.25 var(--mono); color: var(--accent); }
+.camp-review { padding-inline-start: 1.8rem; }
+.camp-review > li { padding: .5rem 0; border-bottom: 1px solid var(--edge); }
+.camp-review > li > span { display: block; color: var(--muted); }
+@media (max-width: 760px) {
+  .camp-panel { grid-row: 1; }
+}
