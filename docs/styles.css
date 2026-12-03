@@ -25,7 +25,7 @@ body {
   font-family: var(--sans);
   line-height: 1.55;
 }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--accent-dim); text-underline-offset: .22em; }
@@ -181,6 +181,14 @@ a { color: var(--accent-dim); text-underline-offset: .22em; }
 .question-feedback { min-height: 1.5em; margin: 8px 0 0; color: var(--muted); font-size: .79rem; }
 .question-feedback:empty { min-height: 0; margin: 0; }
 .question-feedback.correct { color: var(--accent); }
+.mnemonic { margin: 8px auto 5px; max-width: 560px; color: var(--accent-dim); font-size: .9rem; font-weight: 650; }
+.round-outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-width: 470px; margin: 12px auto 0; padding: 0; list-style: none; }
+.round-outcomes li { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid var(--edge); border-radius: 5px; background: var(--panel-hi); font-size: .71rem; }
+.round-outcomes span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.round-outcomes strong { white-space: nowrap; }
+.round-outcomes .correct { color: var(--accent); }
+.round-outcomes .wrong { color: #ffaaa4; }
+.round-outcomes .missed { color: var(--muted); }
 .source-link { display: inline-block; font-size: .78rem; margin-top: 5px; }
 .question .primary { margin: 16px auto 0; min-width: 188px; }
 
@@ -242,6 +250,10 @@ a { color: var(--accent-dim); text-underline-offset: .22em; }
 .time-options strong { margin-right: 2px; font: 700 1.3rem/1 var(--mono); }
 .time-options small { font-size: .72rem; }
 .settings p { margin: 8px 0 0; color: var(--muted); font-size: .74rem; }
+.chapter-field { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.chapter-field label { display: block; margin-bottom: 5px; font-size: .81rem; font-weight: 700; }
+.chapter-field select { width: 100%; min-width: 0; min-height: 44px; padding: 5px 8px; border: 1px solid #495d7b; border-radius: 6px; background: #0a1120; color: var(--ink); font-size: .85rem; text-overflow: ellipsis; }
+.chapter-field select:disabled { opacity: .75; }
 code { border: 1px solid #37475e; border-radius: 4px; background: #1c293d; color: #d7e4fb; padding: 1px 5px; font-family: var(--mono); }
 
 .lobby-panel, .results-panel { padding: clamp(17px, 4vw, 28px); }
@@ -266,11 +278,13 @@ code { border: 1px solid #37475e; border-radius: 4px; background: #1c293d; color
 .score-list strong { white-space: nowrap; color: var(--accent); }
 .text-button { margin: 8px 0 0; padding: 5px 0; border: 0; color: var(--muted); text-decoration: underline; background: transparent; font-size: .8rem; }
 .result-summary { color: var(--accent); font-size: clamp(1rem, 3vw, 1.4rem); font-weight: 750; overflow-wrap: anywhere; }
+.result-chapter { margin-top: -7px; font-size: .83rem; color: var(--muted); }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .results-panel h3 { margin: 22px 0 6px; font-size: .91rem; }
 .review li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 9px 0; border-top: 1px solid var(--edge); font-size: .81rem; }
 .review li strong { grid-column: 1 / -1; }
 .review li span { color: var(--muted); }
+.review li p { grid-column: 1 / -1; margin: 0; color: var(--accent-dim); }
 footer { display: flex; justify-content: space-between; gap: 8px; margin: 24px 0 0; border-top: 1px solid var(--edge); padding: 13px 0 17px; color: var(--dim); font: .69rem/1.4 var(--mono); }
 footer a { color: var(--muted); }
 
@@ -289,6 +303,8 @@ footer a { color: var(--muted); }
   .settings p { display: none; }
   .settings .time-options button { min-height: 36px; }
   .settings .time-options strong { font-size: 1rem; }
+  .chapter-field { grid-column: 1 / -1; margin-top: 8px; padding-top: 7px; }
+  .chapter-field select { font-size: 1rem; }
   .scorebox { grid-row: 3; }
   .hero { padding: 29px 0 23px; }
   .orbital { width: 250px; right: -68px; top: -18px; opacity: .6; }

@@ -49,11 +49,13 @@
               <span class="year-suffix">年</span>
             </div>
             <p class="question-feedback" id="feedback" role="status"></p>
+            <p id="mnemonic" class="mnemonic" hidden></p>
+            <ul id="round-outcomes" class="round-outcomes" aria-label="全員の正誤" hidden></ul>
             <a id="question-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>世界史の窓で確認 ↗</a>
             <button class="primary" id="practice-start" type="button">練習を始める <span aria-hidden="true">→</span></button>
           </div>
 
-          <div class="controls">
+          <div class="controls" id="controls">
             <div id="keypad" class="keypad" aria-label="数字キーパッド">
               <button type="button" data-digit="1" disabled>1</button>
               <button type="button" data-digit="2" disabled>2</button>
@@ -109,6 +111,7 @@
         <section class="panel results-panel" id="results-panel" aria-labelledby="results-title" hidden>
           <h2 id="results-title" tabindex="-1">結果</h2>
           <p id="result-summary" class="result-summary"></p>
+          <p id="result-chapter" class="result-chapter"></p>
           <div id="result-actions" class="result-actions">
             <button class="primary" id="replay" type="button">もう一度 <span aria-hidden="true">→</span></button>
             <button class="secondary" id="back" type="button">戻る</button>
@@ -126,6 +129,12 @@
             <button type="button" data-time="10" aria-pressed="true"><strong>10</strong><small>秒</small></button>
           </div>
           <p>1問あたり</p>
+          <div class="chapter-field" id="chapter-field">
+            <label for="chapter">出題範囲</label>
+            <select id="chapter" name="chapter">
+              <option value="0">全章ミックス</option>
+            </select>
+          </div>
         </section>
         <section class="panel scorebox" id="scorebox" hidden>
           <h2><span class="mini-icon" aria-hidden="true">◇</span> <span id="score-title">スコア</span></h2>

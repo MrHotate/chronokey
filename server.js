@@ -4,7 +4,7 @@ import { networkInterfaces } from "node:os";
 import { randomInt, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { WebSocket, WebSocketServer } from "ws";
-import { ANSWER, ROOM_CODE, ROUND_COUNT, TIME_LIMITS, drawQuestions, isCorrect } from "./docs/game.js";
+import { ANSWER, CHAPTERS, ROOM_CODE, ROUND_COUNT, TIME_LIMITS, drawQuestions, isCorrect } from "./docs/game.js";
 
 const assets = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
@@ -33,7 +33,7 @@ function write(response, status, type, body) {
   response.end(body);
 }
 
-export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, roundCount = ROUND_COUNT } = {}) {
+export function createChronokeyServer({ countdownMs = 3000, revealMs = 1500, roundCount = ROUND_COUNT } = {}) {
   const rooms = new Map();
   const http = createServer(async (request, response) => {
     const path = request.url?.split("?")[0];
@@ -123,14 +123,22 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
     schedule(room, Math.max(0, Math.ceil(room.deadline - performance.now())), () => reveal(room));
   }
 
-  function start(room, seconds) {
+  function start(room, seconds, chapter) {
+    const deck = drawQuestions(events, roundCount, chapter);
+    if (!deck.length) return;
     for (const player of room.players.values()) player.score = 0;
     room.seconds = seconds;
     room.round = 0;
     room.history = [];
     room.phase = "countdown";
-    room.deck = drawQuestions(events, roundCount);
-    broadcast(room, "countdown", { durationMs: countdownMs, seconds, players: publicPlayers(room) });
+    room.deck = deck;
+    broadcast(room, "countdown", {
+      durationMs: countdownMs,
+      seconds,
+      chapter,
+      total: room.deck.length,
+      players: publicPlayers(room)
+    });
     schedule(room, countdownMs, () => openQuestion(room));
   }
 
@@ -198,9 +206,11 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 3000, rou
       if (!room) return;
       if (message.type === "leave") return leave(client);
       if (message.type === "start") {
+        const chapter = message.chapter ?? 0;
         if (room.hostId === client.id && ["lobby", "results"].includes(room.phase) &&
-            room.players.size >= 2 && TIME_LIMITS.includes(message.seconds)) {
-          start(room, message.seconds);
+            room.players.size >= 2 && TIME_LIMITS.includes(message.seconds) &&
+            Number.isInteger(chapter) && chapter >= 0 && chapter < CHAPTERS.length) {
+          start(room, message.seconds, chapter);
         }
       }
       if (message.type === "answer" && room.phase === "question" && message.round === room.round &&

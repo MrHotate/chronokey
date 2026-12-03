@@ -4,23 +4,28 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { WebSocket } from "ws";
 import { createChronokeyServer } from "../server.js";
-import { ANSWER, ROOM_CODE, drawQuestions, isCorrect, yearLabel } from "../docs/game.js";
+import { ANSWER, CHAPTERS, ROOM_CODE, drawQuestions, isCorrect, yearLabel } from "../docs/game.js";
 
 const events = JSON.parse(await readFile(new URL("../docs/events.json", import.meta.url)));
 const byId = new Map(events.map((event) => [event.id, event]));
 
 test("question bank has unique IDs, supported year values and source links", () => {
-  assert.equal(events.length, 53);
+  assert.equal(events.length, 297);
   assert.equal(byId.size, events.length);
   assert(events.some(({ year }) => year < 0));
-  for (const { year, source, title, region, period } of events) {
+  for (const { year, source, title, region, period, chapter, page, mnemonic } of events) {
     assert(Number.isInteger(year) && ANSWER.test(String(Math.abs(year))));
-    assert(title && region && period);
-    assert.match(source, /^https:\/\/www\.y-history\.net\/appendix\/[\w-]+\.html$/);
+    assert(title && region && period && mnemonic);
+    assert(Number.isInteger(page) && page >= 13 && page <= 20);
+    assert(Number.isInteger(chapter) && chapter >= 1 && chapter < CHAPTERS.length);
+    assert.match(source, /^https:\/\/www\.y-history\.net\/appendix\/[\w-]+\.html(?:#\d+c-(?:bc|ad))?$/);
   }
   const deck = drawQuestions(events);
   assert.equal(new Set(deck).size, 10);
-  assert.equal(events.length, 53);
+  const chapter = drawQuestions(events, 10, 1);
+  assert.equal(chapter.length, events.filter((event) => event.chapter === 1).length);
+  assert(chapter.every((event) => event.chapter === 1));
+  assert.equal(drawQuestions(events, 10, 19).length, 0);
   assert.equal(yearLabel(-221), "紀元前221年");
   assert.equal(isCorrect(-221, "221", "bce"), true);
   assert.equal(isCorrect(-221, "221", "ce"), false);
@@ -92,22 +97,26 @@ test("host serves the same public files and LAN metadata over HTTP", async (t) =
   assert.equal((await responses[6].json()).playerLimit, 6);
 });
 
-test("room keeps questions in sync, grades once server-side, times out and starts a rematch", async (t) => {
-  const { connect } = await setup(t, { roundCount: 2 });
+test("room filters chapters, reveals the whole round for 1.5 seconds, times out and rematches", async (t) => {
+  const { connect } = await setup(t, { roundCount: 2, revealMs: undefined });
   const host = await enter(connect, "ホスト");
   assert.match(host.code, ROOM_CODE);
   const guest = await enter(connect, "ゲスト", host.code);
   await host.next("roster");
   const outside = await enter(connect, "別ルーム");
   guest.send({ type: "start", seconds: 10 });
-  host.send({ type: "start", seconds: 5 });
+  host.send({ type: "start", seconds: 10, chapter: 19 });
+  host.send({ type: "start", seconds: 5, chapter: 1 });
   const starts = await Promise.all([host.next("countdown"), guest.next("countdown")]);
   assert.equal(starts[0].seconds, 5);
+  assert.equal(starts[0].chapter, 1);
+  assert.equal(starts[0].total, 2);
   assert.deepEqual(...starts);
   const [one, peerOne] = await Promise.all([host.next("question"), guest.next("question")]);
   assert.deepEqual(one, peerOne);
   assert.equal(one.durationMs, 5000);
-  assert(!("year" in one.event) && !("era" in one.event) && !("source" in one.event));
+  assert.equal(byId.get(one.event.id).chapter, 1);
+  assert(!("year" in one.event) && !("era" in one.event) && !("source" in one.event) && !("mnemonic" in one.event));
   const correctAnswer = answerFor(one);
   const wrongEra = correctAnswer.era === "ce" ? "bce" : "ce";
   host.send({ ...correctAnswer, round: 2 });
@@ -117,12 +126,17 @@ test("room keeps questions in sync, grades once server-side, times out and start
   outside.send(correctAnswer);
   guest.send({ ...correctAnswer, era: wrongEra });
   const [first, peerFirst] = await Promise.all([host.next("reveal"), guest.next("reveal")]);
+  const revealAt = performance.now();
   assert.deepEqual(first, peerFirst);
   assert.deepEqual(first.responses.map(({ correct }) => correct), [true, false]);
   assert.deepEqual(first.responses.map(({ era }) => era), [correctAnswer.era, wrongEra]);
+  assert.equal(first.event.mnemonic, byId.get(one.event.id).mnemonic);
 
   const [two, peerTwo] = await Promise.all([host.next("question"), guest.next("question")]);
+  const elapsed = performance.now() - revealAt;
+  assert(elapsed >= 1350 && elapsed < 4000);
   assert.deepEqual(two, peerTwo);
+  assert.equal(byId.get(two.event.id).chapter, 1);
   assert.notEqual(two.event.id, one.event.id);
   host.send(answerFor(two));
   const [last, peerLast] = await Promise.all([host.next("reveal"), guest.next("reveal")]);
