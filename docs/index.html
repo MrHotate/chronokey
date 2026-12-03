@@ -95,12 +95,20 @@
             </div>
           </form>
           <div id="room-lobby" hidden>
-            <p class="micro">ルームコード</p>
-            <p class="room-code" id="room-code"></p>
-            <label for="invite">参加リンク</label>
-            <div class="join-line">
-              <input id="invite" readonly>
-              <button class="secondary" id="copy-invite" type="button">コピー</button>
+            <div class="room-share">
+              <div>
+                <p class="micro">ルームコード</p>
+                <p class="room-code" id="room-code"></p>
+                <label for="invite">参加リンク</label>
+                <div class="join-line">
+                  <input id="invite" readonly>
+                  <button class="secondary" id="copy-invite" type="button">コピー</button>
+                </div>
+              </div>
+              <figure class="invite-qr" id="invite-qr" hidden>
+                <img id="invite-qr-image" alt="スマホのカメラで読み取って参加">
+                <figcaption>参加QRコード</figcaption>
+              </figure>
             </div>
             <p class="lobby-meta" id="lobby-meta"></p>
             <button class="primary" id="match-start" type="button" disabled>対戦を始める <span aria-hidden="true">→</span></button>

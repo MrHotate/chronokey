@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { randomInt, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import qrcode from "qrcode-generator";
 import { WebSocket, WebSocketServer } from "ws";
 import { ANSWER, CHAPTERS, ROOM_CODE, ROUND_COUNT, TIME_LIMITS, drawQuestions, isCorrect } from "./docs/game.js";
 
@@ -19,9 +20,23 @@ const playerLimit = 6;
 const events = JSON.parse(await readFile(new URL("./docs/events.json", import.meta.url), "utf8"));
 
 function addresses(port) {
-  return [...new Set(Object.values(networkInterfaces()).flat()
+  const interfaces = Object.entries(networkInterfaces());
+  const preferred = ([name]) => /^(en0|wi-fi|wlan\d*|wlp\w*)$/i.test(name);
+  const ordered = [...interfaces.filter(preferred), ...interfaces.filter((entry) => !preferred(entry))];
+  return [...new Set(ordered.flatMap(([, entries]) => entries ?? [])
     .filter(({ family, internal }) => family === "IPv4" && !internal)
     .map(({ address }) => `http://${address}:${port}`))];
+}
+
+function roomInvite(origin, boundAddress, code) {
+  const { hostname } = new URL(origin);
+  const loopback = ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"].includes(hostname);
+  const lanAddress = loopback && boundAddress.address === "0.0.0.0" && addresses(boundAddress.port)[0];
+  const inviteUrl = new URL(`/#room=${code}`, lanAddress || origin).href;
+  const qr = qrcode(0, "M");
+  qr.addData(inviteUrl);
+  qr.make();
+  return { inviteUrl, inviteQr: qr.createDataURL(7, 28) };
 }
 
 function write(response, status, type, body) {
@@ -60,12 +75,14 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 1500, rou
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
   http.on("upgrade", (request, socket, head) => {
+    const origin = request.headers.origin;
     if (request.url !== "/play" || !request.headers.host ||
-        request.headers.origin !== `http://${request.headers.host}` || sockets.clients.size >= 128) {
+        origin !== `http://${request.headers.host}` || origin.length > 300 || !URL.canParse(origin) ||
+        origin !== new URL(origin).origin || sockets.clients.size >= 128) {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       return;
     }
-    sockets.handleUpgrade(request, socket, head, (client) => sockets.emit("connection", client));
+    sockets.handleUpgrade(request, socket, head, (client) => sockets.emit("connection", client, origin));
   });
 
   function send(client, type, payload = {}) {
@@ -186,12 +203,17 @@ export function createChronokeyServer({ countdownMs = 3000, revealMs = 1500, rou
     }
     client.room = room;
     room.players.set(client.id, { id: client.id, client, name, score: 0 });
-    send(client, "entered", { code: room.code, id: client.id });
+    send(client, "entered", {
+      code: room.code,
+      id: client.id,
+      ...roomInvite(client.origin, http.address(), room.code)
+    });
     roster(room);
   }
 
-  sockets.on("connection", (client) => {
+  sockets.on("connection", (client, origin) => {
     client.id = randomUUID();
+    client.origin = origin;
     client.alive = true;
     client.on("error", () => {});
     client.on("pong", () => { client.alive = true; });

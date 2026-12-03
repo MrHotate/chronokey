@@ -269,6 +269,11 @@ code { border: 1px solid #37475e; border-radius: 4px; background: #1c293d; color
 .divider span { position: relative; padding: 0 9px; background: var(--panel); }
 .join-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 480px; }
 #code { text-transform: uppercase; }
+.room-share { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.room-share > div { flex: 1 1 240px; min-width: 0; }
+.invite-qr { width: min(205px, 100%); margin: 0; color: var(--muted); text-align: center; font-size: .78rem; }
+.invite-qr img { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; background: white; image-rendering: pixelated; }
+.invite-qr figcaption { margin-top: 6px; }
 .lobby-panel .room-code { margin: 0 0 14px; color: var(--accent); font: 750 clamp(2rem, 7vw, 3.75rem)/1.1 var(--mono); letter-spacing: .15em; }
 .lobby-meta, .lan-status { font-size: .82rem; }
 .lan-status { margin: 10px 0 0; }

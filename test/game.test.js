@@ -101,10 +101,14 @@ test("host serves the same public files and LAN metadata over HTTP", async (t) =
 });
 
 test("room filters chapters, reveals the whole round for 1.5 seconds, times out and rematches", async (t) => {
-  const { connect } = await setup(t, { roundCount: 2, revealMs: undefined });
+  const { address, connect } = await setup(t, { roundCount: 2, revealMs: undefined });
   const host = await enter(connect, "ホスト");
   assert.match(host.code, ROOM_CODE);
+  assert.equal(host.inviteUrl, `${address}/#room=${host.code}`);
+  assert.match(host.inviteQr, /^data:image\/gif;base64,R0lGOD/);
   const guest = await enter(connect, "ゲスト", host.code);
+  assert.equal(guest.inviteUrl, host.inviteUrl);
+  assert.equal(guest.inviteQr, host.inviteQr);
   await host.next("roster");
   const outside = await enter(connect, "別ルーム");
   guest.send({ type: "start", seconds: 10 });

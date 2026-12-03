@@ -385,8 +385,8 @@ function leaveRoom(message = "") {
   roomCode = undefined;
   players = [];
   pendingRoomAction = false;
-  removeRoomHash();
   if (mode === "lan") {
+    removeRoomHash();
     phase = "lobby";
     setNotice(message);
     drawPanels();
@@ -424,7 +424,9 @@ function handleServer({ type, ...message }) {
     $("room-code").textContent = roomCode;
     const local = ["localhost", "127.0.0.1", "0.0.0.0", "[::1]"].includes(location.hostname);
     const address = (local && serverInfo.addresses[0]) || location.origin;
-    $("invite").value = `${address}/#room=${roomCode}`;
+    $("invite").value = message.inviteUrl ?? `${address}/#room=${roomCode}`;
+    if (message.inviteQr) $("invite-qr-image").src = message.inviteQr;
+    visible("invite-qr", Boolean(message.inviteQr));
     setNotice("");
   } else if (type === "roster") {
     matchPlayers(message.players, message.hostId);
